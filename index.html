@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Error 153 Debug Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #1a1a1a;
+            margin-bottom: 8px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .config-section {
+            margin-bottom: 30px;
+            padding: 24px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .config-section:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .config-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .config-section h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .checkbox-item:hover {
+            background: #f1f3f5;
+            transform: translateX(4px);
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+        
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+            user-select: none;
+            font-size: 13px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.2);
+        }
+        
+        button.secondary:hover {
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.3);
+        }
+        
+        .player-container {
+            margin-top: 30px;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        }
+        
+        .player-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+        }
+        
+        .player-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .code-output {
+            margin-top: 30px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 24px;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .code-output strong {
+            color: #4ec9b0;
+            display: block;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        
+        .code-output pre {
+            margin: 0;
+            font-family: 'Courier New', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #d4d4d4;
+        }
+        
+        .info-box, .error-box, .success-box {
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            border-left: 4px solid;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-color: #2196f3;
+            color: #0d47a1;
+        }
+        
+        .error-box {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            border-color: #f44336;
+            color: #b71c1c;
+        }
+        
+        .success-box {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-color: #4caf50;
+            color: #1b5e20;
+        }
+        
+        .info-box ul, .error-box ul, .success-box ul {
+            margin: 10px 0 0 20px;
+        }
+        
+        .info-box code, .error-box code, .success-box code {
+            background: rgba(0,0,0,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .platform-indicator {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-left: 12px;
+            box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>YouTube Error 153 Debug Tool <span class="platform-indicator" id="platform"></span></h1>
+        <p class="subtitle">Test and debug YouTube embed configurations across platforms</p>
+        
+        <div class="config-section">
+            <h2>Video Configuration</h2>
+            <div class="input-group">
+                <label for="videoUrl">YouTube Video URL or ID:</label>
+                <input 
+                    type="text" 
+                    id="videoUrl" 
+                    placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ or dQw4w9WgXcQ"
+                    value="dQw4w9WgXcQ"
+                >
+            </div>
+        </div>
+        
+        <div class="config-section">
+            <h2>Player Parameters</h2>
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="playsinline" checked>
+                    <label for="playsinline">playsinline (iOS Critical)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="autoplay">
+                    <label for="autoplay">autoplay</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="mute">
+                    <label for="mute">mute</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="controls" checked>
+                    <label for="controls">controls</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="modestbranding" checked>
+                    <label for="modestbranding">modestbranding</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="rel">
+                    <label for="rel">rel (related videos)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="fs" checked>
+                    <label for="fs">fs (fullscreen)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="enablejsapi" checked>
+                    <label for="enablejsapi">enablejsapi</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="loop">
+                    <label for="loop">loop</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="disablekb">
+                    <label for="disablekb">disablekb</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="config-section">
+            <h2>iframe Attributes</h2>
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="allowfullscreen" checked>
+                    <label for="allowfullscreen">allowfullscreen</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="allow-autoplay" checked>
+                    <label for="allow-autoplay">allow: autoplay</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="allow-encrypted-media" checked>
+                    <label for="allow-encrypted-media">allow: encrypted-media</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="allow-gyroscope" checked>
+                    <label for="allow-gyroscope">allow: gyroscope</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="allow-picture-in-picture" checked>
+                    <label for="allow-picture-in-picture">allow: picture-in-picture</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button onclick="loadVideo()">🎬 Load Video</button>
+            <button class="secondary" onclick="clearPlayer()">🗑️ Clear Player</button>
+            <button class="secondary" onclick="copyCode()">📋 Copy Code</button>
+        </div>
+        
+        <div class="info-box">
+            <strong>💡 Testing Tips:</strong>
+            <ul style="margin: 10px 0 0 20px;">
+                <li>For iOS testing: Use Safari or test in iOS Simulator/Device</li>
+                <li>Error 153 typically requires <code>playsinline=1</code> on iOS</li>
+                <li>Check browser console for additional error messages</li>
+                <li>Some videos may be restricted from embedding by the uploader</li>
+            </ul>
+        </div>
+        
+        <div id="player-container" class="player-container" style="display: none;">
+            <div class="player-wrapper" id="player-wrapper"></div>
+        </div>
+        
+        <div class="code-output">
+            <strong>Generated Code:</strong>
+            <pre id="code-output">Click "Load Video" to generate code</pre>
+        </div>
+    </div>
+    
+    <script>
+        // Detect platform
+        function detectPlatform() {
+            const ua = navigator.userAgent;
+            const platform = navigator.platform;
+            
+            if (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) {
+                return 'iOS';
+            } else if (/Android/.test(ua)) {
+                return 'Android';
+            } else if (/Mac/.test(platform)) {
+                return 'macOS';
+            } else if (/Win/.test(platform)) {
+                return 'Windows';
+            } else if (/Linux/.test(platform)) {
+                return 'Linux';
+            }
+            return 'Unknown';
+        }
+        
+        document.getElementById('platform').textContent = detectPlatform();
+        
+        // Extract video ID from URL
+        function extractVideoId(input) {
+            const regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = input.match(regex);
+            return match ? match[1] : input.trim();
+        }
+        
+        // Build YouTube URL with parameters
+        function buildYouTubeUrl() {
+            const videoId = extractVideoId(document.getElementById('videoUrl').value);
+            const params = [];
+            
+            if (document.getElementById('playsinline').checked) params.push('playsinline=1');
+            if (document.getElementById('autoplay').checked) params.push('autoplay=1');
+            if (document.getElementById('mute').checked) params.push('mute=1');
+            if (document.getElementById('controls').checked) params.push('controls=1');
+            if (document.getElementById('modestbranding').checked) params.push('modestbranding=1');
+            if (document.getElementById('rel').checked) params.push('rel=1');
+            if (document.getElementById('fs').checked) params.push('fs=1');
+            if (document.getElementById('enablejsapi').checked) params.push('enablejsapi=1');
+            if (document.getElementById('loop').checked) params.push('loop=1');
+            if (document.getElementById('disablekb').checked) params.push('disablekb=1');
+            
+            return `https://www.youtube.com/embed/${videoId}?${params.join('&')}`;
+        }
+        
+        // Build allow attribute
+        function buildAllowAttribute() {
+            const allows = [];
+            
+            if (document.getElementById('allow-autoplay').checked) allows.push('autoplay');
+            if (document.getElementById('allow-encrypted-media').checked) allows.push('encrypted-media');
+            if (document.getElementById('allow-gyroscope').checked) allows.push('gyroscope');
+            if (document.getElementById('allow-picture-in-picture').checked) allows.push('picture-in-picture');
+            
+            return allows.join('; ');
+        }
+        
+        // Load video
+        function loadVideo() {
+            const url = buildYouTubeUrl();
+            const allow = buildAllowAttribute();
+            const allowFullscreen = document.getElementById('allowfullscreen').checked;
+            
+            const iframe = document.createElement('iframe');
+            iframe.src = url;
+            iframe.allow = allow;
+            if (allowFullscreen) iframe.allowFullscreen = true;
+            iframe.title = 'YouTube Video Player';
+            
+            const wrapper = document.getElementById('player-wrapper');
+            wrapper.innerHTML = '';
+            wrapper.appendChild(iframe);
+            
+            const container = document.getElementById('player-container');
+            container.style.display = 'block';
+            container.classList.add('fade-in');
+            
+            // Generate code examples
+            generateCode(url, allow, allowFullscreen);
+            
+            // Scroll to player
+            setTimeout(() => {
+                container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+        
+        // Clear player
+        function clearPlayer() {
+            document.getElementById('player-wrapper').innerHTML = '';
+            document.getElementById('player-container').style.display = 'none';
+        }
+        
+        // Generate code examples
+        function generateCode(url, allow, allowFullscreen) {
+            const videoId = extractVideoId(document.getElementById('videoUrl').value);
+            
+            const htmlCode = `<!-- HTML iframe Embed -->
+<iframe
+    src="${url}"
+    allow="${allow}"
+    ${allowFullscreen ? 'allowfullscreen' : ''}
+    title="YouTube Video Player"
+    width="560"
+    height="315"
+></iframe>`;
+            
+            const reactPlayerCode = `// React Player (react-player package)
+import ReactPlayer from 'react-player/lazy';
+
+<ReactPlayer
+    url="https://www.youtube.com/watch?v=${videoId}"
+    playing={${document.getElementById('autoplay').checked}}
+    controls={${document.getElementById('controls').checked}}
+    muted={${document.getElementById('mute').checked}}
+    width="100%"
+    height="100%"
+    config={{
+        youtube: {
+            playerVars: {
+${document.getElementById('playsinline').checked ? '                playsinline: 1,' : ''}
+${document.getElementById('modestbranding').checked ? '                modestbranding: 1,' : ''}
+${document.getElementById('rel').checked ? '                rel: 1,' : ''}
+${document.getElementById('fs').checked ? '                fs: 1,' : ''}
+${document.getElementById('enablejsapi').checked ? '                enablejsapi: 1' : ''}
+            }
+        }
+    }}
+/>`;
+            
+            const youtubeEmbedCode = `// YoutubeEmbed Component
+<iframe
+    title="Youtube"
+    width="560"
+    height="315"
+    src="https://www.youtube.com/embed/${videoId}?${document.getElementById('playsinline').checked ? 'playsinline=1&' : ''}${document.getElementById('modestbranding').checked ? 'modestbranding=1' : ''}"
+    allow="${allow}"
+    ${allowFullscreen ? 'allowFullScreen' : ''}
+/>`;
+            
+            const output = `${htmlCode}
+
+${reactPlayerCode}
+
+${youtubeEmbedCode}`;
+            
+            document.getElementById('code-output').textContent = output;
+        }
+        
+        // Copy code to clipboard
+        function copyCode() {
+            const code = document.getElementById('code-output').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            }).catch(err => {
+                alert('Failed to copy code: ' + err);
+            });
+        }
+        
+        // Console logging for debugging
+        window.addEventListener('error', (e) => {
+            console.error('Error detected:', e);
+        });
+        
+        // Log iframe load events
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('YouTube Error 153 Debug Tool loaded');
+            console.log('Platform:', detectPlatform());
+            console.log('User Agent:', navigator.userAgent);
+        });
+    </script>
+</body>
+</html>
